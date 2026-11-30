@@ -58,6 +58,21 @@
 {{#isconnected}}
 <form method="post" action="{{formurl}}" style="max-width:820px;margin:20px auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="savedisplay" value="1">
+
+    <div style="font-size:20px;font-weight:700;margin-bottom:8px;">{{#str}} displaytitle, local_asyntai {{/str}}</div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="asyntai-hidequiz" name="hidequiz" value="1" {{#hidequiz}}checked{{/hidequiz}}>
+        <label class="form-check-label" for="asyntai-hidequiz"><strong>{{#str}} hidequiz, local_asyntai {{/str}}</strong></label>
+    </div>
+    <div style="margin-top:8px;font-size:13px;color:#666;">{{#str}} hidequizdesc, local_asyntai {{/str}}</div>
+
+    <button type="submit" class="btn btn-primary" style="margin-top:16px;">{{#str}} displaysave, local_asyntai {{/str}}</button>
+</form>
+
+<form method="post" action="{{formurl}}" style="max-width:820px;margin:20px auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
     <input type="hidden" name="savesync" value="1">
 
     <div style="font-size:20px;font-weight:700;margin-bottom:8px;">{{#str}} synctitle, local_asyntai {{/str}}</div>

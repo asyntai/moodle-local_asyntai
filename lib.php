@@ -53,6 +53,29 @@ function local_asyntai_script_url() {
 }
 
 /**
+ * Page types of a quiz attempt in progress: the question pages and the
+ * summary page shown before the student submits.
+ */
+define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
+
+/**
+ * Whether the chat widget is left out of this page.
+ *
+ * During a quiz attempt the widget is hidden by default, so the assistant is
+ * not available while students answer questions. The administrator can turn
+ * this off on the plugin page (config showinquiz).
+ *
+ * @param moodle_page $page
+ * @return bool
+ */
+function local_asyntai_hidden_on_page($page) {
+    if (get_config('local_asyntai', 'showinquiz')) {
+        return false;
+    }
+    return in_array((string) $page->pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
+}
+
+/**
  * Inject the Asyntai chat widget on all pages when configured.
  * This runs on most page loads as navigation is built.
  *
@@ -64,6 +87,9 @@ function local_asyntai_extend_navigation(global_navigation $nav) {
 
     $siteid = (string) get_config('local_asyntai', 'site_id');
     if ($siteid === '') {
+        return;
+    }
+    if (local_asyntai_hidden_on_page($PAGE)) {
         return;
     }
     $scripturl = local_asyntai_script_url();

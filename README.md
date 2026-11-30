@@ -36,6 +36,11 @@ Don't have an Asyntai account yet? Create one for free at **[Asyntai.com](https:
 **Note: Alternatively, if you don't want to use a plugin, you can also get a JavaScript snippet at [Asyntai.com/dashboard](https://asyntai.com/dashboard) and manually insert it into your web pages.**
 
 
+## Quizzes
+
+The chatbot is hidden while a student takes a quiz: on the question pages and on the summary page before they submit. It shows again when the attempt is finished. To show it during quizzes too, untick **Hide the chatbot during quiz attempts** on the plugin page and click **Save display settings**.
+
+
 ## Course content (optional)
 
 By default the chatbot answers from what you set up in the Asyntai dashboard. You can also let it answer from the material inside your own courses.

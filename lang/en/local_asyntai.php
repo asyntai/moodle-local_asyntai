@@ -50,6 +50,13 @@ $string['enabled'] = 'Asyntai connected. Chatbot enabled on all pages.';
 $string['savefailed'] = 'Save failed';
 $string['couldnotsave'] = 'Could not save settings: {$a}';
 
+// Display strings.
+$string['displaytitle'] = 'Where the chatbot shows';
+$string['hidequiz'] = 'Hide the chatbot during quiz attempts';
+$string['hidequizdesc'] = 'Students do not see the chatbot while they answer quiz questions. It shows again when they finish the attempt.';
+$string['displaysave'] = 'Save display settings';
+$string['displaysaved'] = 'Display settings saved.';
+
 // Content sync strings.
 $string['asyntai:sync'] = 'Read the ticked course material for Asyntai';
 $string['synctitle'] = 'Course content';

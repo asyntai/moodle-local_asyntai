@@ -47,6 +47,14 @@ if ($reset && confirm_sesskey()) {
     redirect(new moodle_url('/local/asyntai/manage.php'));
 }
 
+$savedisplay = optional_param('savedisplay', 0, PARAM_INT);
+if ($savedisplay && confirm_sesskey()) {
+    $hidequiz = (bool) optional_param('hidequiz', 0, PARAM_INT);
+    set_config('showinquiz', $hidequiz ? 0 : 1, 'local_asyntai');
+    redirect(new moodle_url('/local/asyntai/manage.php'),
+        get_string('displaysaved', 'local_asyntai'));
+}
+
 $savesync = optional_param('savesync', 0, PARAM_INT);
 if ($savesync && confirm_sesskey()) {
     $enabled = (bool) optional_param('syncenabled', 0, PARAM_INT);
@@ -136,6 +144,7 @@ $data = array(
     'reseturl' => (new moodle_url('/local/asyntai/manage.php', array('reset' => 1, 'sesskey' => sesskey())))->out(false),
     'formurl' => (new moodle_url('/local/asyntai/manage.php'))->out(false),
     'sesskey' => sesskey(),
+    'hidequiz' => !get_config('local_asyntai', 'showinquiz'),
     'syncenabled' => \local_asyntai\sync::enabled(),
     'courses' => $courserows,
     'hascourses' => !empty($courserows),
