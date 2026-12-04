@@ -65,10 +65,16 @@ define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
  * not available while students answer questions. The administrator can turn
  * this off on the plugin page (config showinquiz).
  *
+ * When the administrator limits the widget to logged-in users (config
+ * onlyloggedin), visitors who are not logged in and guests do not get it.
+ *
  * @param moodle_page $page
  * @return bool
  */
 function local_asyntai_hidden_on_page($page) {
+    if (get_config('local_asyntai', 'onlyloggedin') && (!isloggedin() || isguestuser())) {
+        return true;
+    }
     if (get_config('local_asyntai', 'showinquiz')) {
         return false;
     }

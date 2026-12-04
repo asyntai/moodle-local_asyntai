@@ -68,6 +68,12 @@
     </div>
     <div style="margin-top:8px;font-size:13px;color:#666;">{{#str}} hidequizdesc, local_asyntai {{/str}}</div>
 
+    <div class="form-check" style="margin-top:16px;">
+        <input class="form-check-input" type="checkbox" id="asyntai-onlyloggedin" name="onlyloggedin" value="1" {{#onlyloggedin}}checked{{/onlyloggedin}}>
+        <label class="form-check-label" for="asyntai-onlyloggedin"><strong>{{#str}} onlyloggedin, local_asyntai {{/str}}</strong></label>
+    </div>
+    <div style="margin-top:8px;font-size:13px;color:#666;">{{#str}} onlyloggedindesc, local_asyntai {{/str}}</div>
+
     <button type="submit" class="btn btn-primary" style="margin-top:16px;">{{#str}} displaysave, local_asyntai {{/str}}</button>
 </form>
 

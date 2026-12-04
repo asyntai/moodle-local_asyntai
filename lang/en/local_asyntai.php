@@ -54,6 +54,8 @@ $string['couldnotsave'] = 'Could not save settings: {$a}';
 $string['displaytitle'] = 'Where the chatbot shows';
 $string['hidequiz'] = 'Hide the chatbot during quiz attempts';
 $string['hidequizdesc'] = 'Students do not see the chatbot while they answer quiz questions. It shows again when they finish the attempt.';
+$string['onlyloggedin'] = 'Show the chatbot only to logged-in users';
+$string['onlyloggedindesc'] = 'Visitors who are not logged in and guests do not see the chatbot.';
 $string['displaysave'] = 'Save display settings';
 $string['displaysaved'] = 'Display settings saved.';
 
