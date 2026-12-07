@@ -46,6 +46,11 @@ The chatbot is hidden while a student takes a quiz: on the question pages and on
 To show the chatbot only to people who are logged in, tick **Show the chatbot only to logged-in users** on the plugin page and click **Save display settings**. Visitors who are not logged in and guests then do not see it. This is off by default.
 
 
+## Site administration pages
+
+The chatbot is hidden on Site administration pages, because only administrators use them. To show it there too, untick **Hide the chatbot on Site administration pages** on the plugin page and click **Save display settings**.
+
+
 ## Course content (optional)
 
 By default the chatbot answers from what you set up in the Asyntai dashboard. You can also let it answer from the material inside your own courses.

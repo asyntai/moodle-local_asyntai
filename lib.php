@@ -68,6 +68,10 @@ define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
  * When the administrator limits the widget to logged-in users (config
  * onlyloggedin), visitors who are not logged in and guests do not get it.
  *
+ * On Site administration pages the widget is hidden by default, because only
+ * administrators use them. The administrator can turn this off on the plugin
+ * page (config showinadmin).
+ *
  * @param moodle_page $page
  * @return bool
  */
@@ -75,10 +79,14 @@ function local_asyntai_hidden_on_page($page) {
     if (get_config('local_asyntai', 'onlyloggedin') && (!isloggedin() || isguestuser())) {
         return true;
     }
+    $pagetype = (string) $page->pagetype;
+    if (!get_config('local_asyntai', 'showinadmin') && strpos($pagetype, 'admin-') === 0) {
+        return true;
+    }
     if (get_config('local_asyntai', 'showinquiz')) {
         return false;
     }
-    return in_array((string) $page->pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
+    return in_array($pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
 }
 
 /**
