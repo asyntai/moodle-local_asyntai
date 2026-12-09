@@ -72,11 +72,17 @@ define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
  * administrators use them. The administrator can turn this off on the plugin
  * page (config showinadmin).
  *
+ * When the administrator hides the widget from staff (config hidestaff), site
+ * administrators, managers, course creators and teachers do not get it.
+ *
  * @param moodle_page $page
  * @return bool
  */
 function local_asyntai_hidden_on_page($page) {
     if (get_config('local_asyntai', 'onlyloggedin') && (!isloggedin() || isguestuser())) {
+        return true;
+    }
+    if (get_config('local_asyntai', 'hidestaff') && local_asyntai_user_is_staff()) {
         return true;
     }
     $pagetype = (string) $page->pagetype;
@@ -87,6 +93,40 @@ function local_asyntai_hidden_on_page($page) {
         return false;
     }
     return in_array($pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
+}
+
+/**
+ * Whether the current user is staff: a site administrator, or a user with a
+ * manager, course creator or teacher role anywhere on the site.
+ *
+ * The answer is kept in the session, so the role lookup runs once per user
+ * and session, not on every page.
+ *
+ * @return bool
+ */
+function local_asyntai_user_is_staff() {
+    global $DB, $SESSION, $USER;
+
+    if (!isloggedin() || isguestuser()) {
+        return false;
+    }
+    if (is_siteadmin()) {
+        return true;
+    }
+    $userid = (int) $USER->id;
+    if (isset($SESSION->local_asyntai_staff) && $SESSION->local_asyntai_staff['userid'] === $userid) {
+        return $SESSION->local_asyntai_staff['isstaff'];
+    }
+    list($insql, $params) = $DB->get_in_or_equal(
+        array('manager', 'coursecreator', 'editingteacher', 'teacher'), SQL_PARAMS_NAMED);
+    $params['userid'] = $userid;
+    $isstaff = $DB->record_exists_sql(
+        "SELECT 1
+           FROM {role_assignments} ra
+           JOIN {role} r ON r.id = ra.roleid
+          WHERE ra.userid = :userid AND r.archetype $insql", $params);
+    $SESSION->local_asyntai_staff = array('userid' => $userid, 'isstaff' => $isstaff);
+    return $isstaff;
 }
 
 /**

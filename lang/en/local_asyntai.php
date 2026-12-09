@@ -58,6 +58,8 @@ $string['onlyloggedin'] = 'Show the chatbot only to logged-in users';
 $string['onlyloggedindesc'] = 'Visitors who are not logged in and guests do not see the chatbot.';
 $string['hideadmin'] = 'Hide the chatbot on Site administration pages';
 $string['hideadmindesc'] = 'Only administrators use these pages, so they do not need the chatbot there.';
+$string['hidestaff'] = 'Hide the chatbot for teachers and administrators';
+$string['hidestaffdesc'] = 'Site administrators, managers, course creators and teachers do not see the chatbot. Students still see it.';
 $string['displaysave'] = 'Save display settings';
 $string['displaysaved'] = 'Display settings saved.';
 
