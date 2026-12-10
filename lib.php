@@ -59,6 +59,12 @@ function local_asyntai_script_url() {
 define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
 
 /**
+ * Page types of an assignment submission in progress: the page where the
+ * student writes or uploads the work, and the page that confirms it.
+ */
+define('ASYNTAI_ASSIGN_PAGETYPES', array('mod-assign-editsubmission', 'mod-assign-submit'));
+
+/**
  * Whether the chat widget is left out of this page.
  *
  * During a quiz attempt the widget is hidden by default, so the assistant is
@@ -75,6 +81,9 @@ define('ASYNTAI_QUIZ_PAGETYPES', array('mod-quiz-attempt', 'mod-quiz-summary'));
  * When the administrator hides the widget from staff (config hidestaff), site
  * administrators, managers, course creators and teachers do not get it.
  *
+ * When the administrator hides the widget during assignments (config
+ * hideinassign), it is left out while a student works on a submission.
+ *
  * @param moodle_page $page
  * @return bool
  */
@@ -87,6 +96,9 @@ function local_asyntai_hidden_on_page($page) {
     }
     $pagetype = (string) $page->pagetype;
     if (!get_config('local_asyntai', 'showinadmin') && strpos($pagetype, 'admin-') === 0) {
+        return true;
+    }
+    if (get_config('local_asyntai', 'hideinassign') && in_array($pagetype, ASYNTAI_ASSIGN_PAGETYPES, true)) {
         return true;
     }
     if (get_config('local_asyntai', 'showinquiz')) {

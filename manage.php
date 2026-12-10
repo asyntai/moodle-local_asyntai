@@ -51,6 +51,8 @@ $savedisplay = optional_param('savedisplay', 0, PARAM_INT);
 if ($savedisplay && confirm_sesskey()) {
     $hidequiz = (bool) optional_param('hidequiz', 0, PARAM_INT);
     set_config('showinquiz', $hidequiz ? 0 : 1, 'local_asyntai');
+    $hideassign = (bool) optional_param('hideassign', 0, PARAM_INT);
+    set_config('hideinassign', $hideassign ? 1 : 0, 'local_asyntai');
     $onlyloggedin = (bool) optional_param('onlyloggedin', 0, PARAM_INT);
     set_config('onlyloggedin', $onlyloggedin ? 1 : 0, 'local_asyntai');
     $hideadmin = (bool) optional_param('hideadmin', 0, PARAM_INT);
@@ -151,6 +153,7 @@ $data = array(
     'formurl' => (new moodle_url('/local/asyntai/manage.php'))->out(false),
     'sesskey' => sesskey(),
     'hidequiz' => !get_config('local_asyntai', 'showinquiz'),
+    'hideassign' => (bool) get_config('local_asyntai', 'hideinassign'),
     'onlyloggedin' => (bool) get_config('local_asyntai', 'onlyloggedin'),
     'hideadmin' => !get_config('local_asyntai', 'showinadmin'),
     'hidestaff' => (bool) get_config('local_asyntai', 'hidestaff'),

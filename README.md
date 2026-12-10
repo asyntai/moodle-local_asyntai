@@ -41,6 +41,11 @@ Don't have an Asyntai account yet? Create one for free at **[Asyntai.com](https:
 The chatbot is hidden while a student takes a quiz: on the question pages and on the summary page before they submit. It shows again when the attempt is finished. To show it during quizzes too, untick **Hide the chatbot during quiz attempts** on the plugin page and click **Save display settings**.
 
 
+## Assignments
+
+To hide the chatbot while a student writes or uploads an assignment, tick **Hide the chatbot during assignment submissions** on the plugin page and click **Save display settings**. The chatbot still shows on the assignment page itself. This is off by default.
+
+
 ## Logged-in users only
 
 To show the chatbot only to people who are logged in, tick **Show the chatbot only to logged-in users** on the plugin page and click **Save display settings**. Visitors who are not logged in and guests then do not see it. This is off by default.
