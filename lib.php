@@ -81,6 +81,9 @@ define('ASYNTAI_ASSIGN_PAGETYPES', array('mod-assign-editsubmission', 'mod-assig
  * When the administrator hides the widget from staff (config hidestaff), site
  * administrators, managers, course creators and teachers do not get it.
  *
+ * When the administrator limits the widget to some courses (config
+ * limitcourses), it is left out of every page outside those courses.
+ *
  * When the administrator hides the widget during assignments (config
  * hideinassign), it is left out while a student works on a submission.
  *
@@ -88,6 +91,10 @@ define('ASYNTAI_ASSIGN_PAGETYPES', array('mod-assign-editsubmission', 'mod-assig
  * @return bool
  */
 function local_asyntai_hidden_on_page($page) {
+    if (get_config('local_asyntai', 'limitcourses')
+            && !in_array((int) $page->course->id, local_asyntai_show_course_ids(), true)) {
+        return true;
+    }
     if (get_config('local_asyntai', 'onlyloggedin') && (!isloggedin() || isguestuser())) {
         return true;
     }
@@ -105,6 +112,20 @@ function local_asyntai_hidden_on_page($page) {
         return false;
     }
     return in_array($pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
+}
+
+/**
+ * The courses the administrator limited the widget to.
+ *
+ * Course 1 is the site front page, never a real course, so it is dropped.
+ *
+ * @return int[]
+ */
+function local_asyntai_show_course_ids() {
+    $ids = array_map('intval', explode(',', (string) get_config('local_asyntai', 'showcourses')));
+    return array_values(array_filter($ids, function($id) {
+        return $id > 1;
+    }));
 }
 
 /**

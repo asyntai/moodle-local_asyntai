@@ -52,6 +52,9 @@ $string['couldnotsave'] = 'Could not save settings: {$a}';
 
 // Display strings.
 $string['displaytitle'] = 'Where the chatbot shows';
+$string['showall'] = 'Show the chatbot on all pages';
+$string['showcourses'] = 'Show the chatbot only in the courses ticked here';
+$string['showcoursesdesc'] = 'The chatbot then shows on the pages and activities of those courses, and nowhere else on the site. If no course is ticked, it does not show at all.';
 $string['hidequiz'] = 'Hide the chatbot during quiz attempts';
 $string['hidequizdesc'] = 'Students do not see the chatbot while they answer quiz questions. It shows again when they finish the attempt.';
 $string['hideassign'] = 'Hide the chatbot during assignment submissions';

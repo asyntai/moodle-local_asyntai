@@ -23,6 +23,7 @@
  */
 
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 
 require_login();
 
@@ -59,6 +60,10 @@ if ($savedisplay && confirm_sesskey()) {
     set_config('showinadmin', $hideadmin ? 0 : 1, 'local_asyntai');
     $hidestaff = (bool) optional_param('hidestaff', 0, PARAM_INT);
     set_config('hidestaff', $hidestaff ? 1 : 0, 'local_asyntai');
+    $limitcourses = (bool) optional_param('limitcourses', 0, PARAM_INT);
+    set_config('limitcourses', $limitcourses ? 1 : 0, 'local_asyntai');
+    $showcourses = optional_param_array('showcourses', array(), PARAM_INT);
+    set_config('showcourses', implode(',', array_unique($showcourses)), 'local_asyntai');
     redirect(new moodle_url('/local/asyntai/manage.php'),
         get_string('displaysaved', 'local_asyntai'));
 }
@@ -111,6 +116,7 @@ $isconnected = $siteid !== '';
 
 $selectedcourses = \local_asyntai\sync::selected_course_ids();
 $selectedtypes = \local_asyntai\sync::selected_types();
+$showcourseids = local_asyntai_show_course_ids();
 
 $courserows = array();
 if ($isconnected) {
@@ -122,6 +128,7 @@ if ($isconnected) {
             'categoryname' => $course->categoryname,
             'hidden' => empty($course->visible),
             'checked' => in_array((int) $course->id, $selectedcourses, true),
+            'shown' => in_array((int) $course->id, $showcourseids, true),
         );
     }
 }
@@ -157,6 +164,7 @@ $data = array(
     'onlyloggedin' => (bool) get_config('local_asyntai', 'onlyloggedin'),
     'hideadmin' => !get_config('local_asyntai', 'showinadmin'),
     'hidestaff' => (bool) get_config('local_asyntai', 'hidestaff'),
+    'limitcourses' => (bool) get_config('local_asyntai', 'limitcourses'),
     'syncenabled' => \local_asyntai\sync::enabled(),
     'courses' => $courserows,
     'hascourses' => !empty($courserows),
