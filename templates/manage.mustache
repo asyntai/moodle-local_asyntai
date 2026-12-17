@@ -165,6 +165,17 @@
 
     <button type="submit" class="btn btn-primary" style="margin-top:16px;">{{#str}} syncsave, local_asyntai {{/str}}</button>
 </form>
+
+{{#showpush}}
+<form method="post" action="{{formurl}}" style="max-width:820px;margin:20px auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="pushnow" value="1">
+    <div style="font-size:20px;font-weight:700;margin-bottom:8px;">{{#str}} pushtitle, local_asyntai {{/str}}</div>
+    <div style="margin-bottom:16px;color:#444;">{{#str}} pushdesc, local_asyntai {{/str}}</div>
+    {{#pushedat}}<div style="margin-bottom:16px;font-size:13px;color:#666;">{{#str}} pushlast, local_asyntai, {{pushedat}} {{/str}}</div>{{/pushedat}}
+    <button type="submit" class="btn btn-primary" id="asyntai-push-btn">{{#str}} pushbutton, local_asyntai {{/str}}</button>
+</form>
+{{/showpush}}
 {{/isconnected}}
 
 <div id="asyntai-popup-wrap" style="display: {{#isconnected}}none{{/isconnected}}{{^isconnected}}block{{/isconnected}};">

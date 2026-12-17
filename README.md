@@ -83,6 +83,15 @@ Nothing is read until you tick a course. You can untick a course at any time and
 
 Turning this on switches on Moodle web services and the REST protocol, and creates one token. That token belongs to a service holding a single read-only function, so it cannot reach anything else in Moodle. Disconnecting the plugin deletes the token.
 
+### Sites on a local address
+
+Asyntai cannot read a Moodle on a local address, such as localhost or an address in your own network. On such a site the plugin sends the ticked course material to Asyntai instead. No web services are switched on and no token is created.
+
+1. Click **Save content settings**, then finish the sign-in step in Asyntai
+2. Click **Send course material to Asyntai**
+
+Click the button again after you change a course.
+
 
 ## Need help?
 

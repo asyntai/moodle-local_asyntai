@@ -94,3 +94,13 @@ $string['syncstagefailed'] = 'Saved, but Asyntai could not be reached. The read 
 $string['claimtitle'] = 'One more step';
 $string['claimdesc'] = 'Sign in to Asyntai to finish. Until you do, the ticked courses are not read.';
 $string['claimbutton'] = 'Finish in Asyntai';
+
+// Uploading course material from a site on a local address.
+$string['pushtitle'] = 'Send course material';
+$string['pushdesc'] = 'This site is on a local address, so Asyntai cannot read it. This site sends the ticked course material to Asyntai instead. Finish the sign-in step first, then press the button. Press it again after you change a course.';
+$string['pushbutton'] = 'Send course material to Asyntai';
+$string['pushlast'] = 'Last sent: {$a}';
+$string['pushdone'] = 'Sent {$a} items to Asyntai. The chatbot can use them in a few minutes.';
+$string['pushnotclaimed'] = 'Asyntai did not accept the material. Finish the sign-in step in Asyntai first, then try again.';
+$string['pushnotlocal'] = 'Asyntai can read this site directly, so there is nothing to send. Press Save content settings to connect it the normal way.';
+$string['pushfailed'] = 'Could not send the material to Asyntai. Check that this server can reach asyntai.com, then try again.';

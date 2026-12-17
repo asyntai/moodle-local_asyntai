@@ -45,7 +45,25 @@ if ($reset && confirm_sesskey()) {
     set_config('script_url', '', 'local_asyntai');
     set_config('account_email', '', 'local_asyntai');
     set_config('syncenabled', 0, 'local_asyntai');
+    set_config('pushtoken', '', 'local_asyntai');
+    set_config('pushedat', 0, 'local_asyntai');
+    set_config('pushmode', 0, 'local_asyntai');
     redirect(new moodle_url('/local/asyntai/manage.php'));
+}
+
+$pushnow = optional_param('pushnow', 0, PARAM_INT);
+if ($pushnow && confirm_sesskey()) {
+    core_php_time_limit::raise(600);
+    list($result, $count) = \local_asyntai\sync::push_content();
+    $messages = array(
+        'done' => array('pushdone', \core\output\notification::NOTIFY_SUCCESS),
+        'notclaimed' => array('pushnotclaimed', \core\output\notification::NOTIFY_ERROR),
+        'notlocal' => array('pushnotlocal', \core\output\notification::NOTIFY_WARNING),
+        'failed' => array('pushfailed', \core\output\notification::NOTIFY_ERROR),
+    );
+    list($key, $type) = $messages[$result];
+    redirect(new moodle_url('/local/asyntai/manage.php'),
+        get_string($key, 'local_asyntai', $count), null, $type);
 }
 
 $savedisplay = optional_param('savedisplay', 0, PARAM_INT);
@@ -79,6 +97,20 @@ if ($savesync && confirm_sesskey()) {
         redirect(new moodle_url('/local/asyntai/manage.php'),
             get_string('syncsaved', 'local_asyntai'));
     }
+
+    // Asyntai cannot read a site on a local address, so such a site uploads
+    // its course material itself. If Asyntai refuses that, the normal read
+    // key below is the fallback.
+    if (\local_asyntai\sync::is_local_site()) {
+        $state = 'mdl_' . random_string(24);
+        if (\local_asyntai\sync::stage_push($state)) {
+            set_config('syncstate', $state, 'local_asyntai');
+            set_config('pushmode', 1, 'local_asyntai');
+            redirect(new moodle_url('/local/asyntai/manage.php', array('claim' => 1)),
+                get_string('syncsaved', 'local_asyntai'));
+        }
+    }
+    set_config('pushmode', 0, 'local_asyntai');
 
     // Web services stay off until the administrator actually asks for content
     // sync. Nothing is switched on behind their back, and nothing here runs
@@ -166,6 +198,9 @@ $data = array(
     'hidestaff' => (bool) get_config('local_asyntai', 'hidestaff'),
     'limitcourses' => (bool) get_config('local_asyntai', 'limitcourses'),
     'syncenabled' => \local_asyntai\sync::enabled(),
+    'showpush' => \local_asyntai\sync::enabled() && get_config('local_asyntai', 'pushmode'),
+    'pushedat' => get_config('local_asyntai', 'pushedat')
+        ? userdate((int) get_config('local_asyntai', 'pushedat')) : '',
     'courses' => $courserows,
     'hascourses' => !empty($courserows),
     'types' => $typerows,

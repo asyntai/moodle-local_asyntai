@@ -63,6 +63,18 @@ class sync {
      * go wrong behind a school proxy. */
     const CLAIM_URL = 'https://asyntai.com/moodle-auth/?platform=moodle';
 
+    /** @var string Where a site on a local address uploads its course material. */
+    const PUSH_URL = 'https://asyntai.com/api/v1/store-feed/push/';
+
+    /** @var int The most pages in one upload request. */
+    const PUSH_BATCH_PAGES = 200;
+
+    /** @var int The largest upload request body, in bytes. */
+    const PUSH_BATCH_BYTES = 4000000;
+
+    /** @var int The most upload requests for one upload. */
+    const PUSH_MAX_BATCHES = 400;
+
     /**
      * Is content sync switched on?
      *
@@ -501,6 +513,236 @@ class sync {
         }
         $decoded = json_decode($response, true);
         return is_array($decoded) && !empty($decoded['ok']);
+    }
+
+    /**
+     * Is this site on an address that Asyntai cannot reach?
+     *
+     * True for localhost, and for an address or a host name that points to a
+     * loopback, private or reserved network address. A host name that does
+     * not resolve counts as public.
+     *
+     * @return bool
+     */
+    public static function is_local_site(): bool {
+        global $CFG;
+        $host = strtolower(trim((string) parse_url($CFG->wwwroot, PHP_URL_HOST), '[].'));
+        if ($host === '') {
+            return false;
+        }
+        if ($host === 'localhost' || substr($host, -10) === '.localhost') {
+            return true;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return self::is_local_ip($host);
+        }
+        $addresses = @gethostbynamel($host);
+        if (!$addresses) {
+            return false;
+        }
+        foreach ($addresses as $address) {
+            if (!self::is_local_ip($address)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Is this IP address a loopback, private or reserved one?
+     *
+     * @param string $ip
+     * @return bool
+     */
+    protected static function is_local_ip(string $ip): bool {
+        return filter_var($ip, FILTER_VALIDATE_IP,
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+    }
+
+    /**
+     * The secret that signs uploads, made once and kept.
+     *
+     * @return string
+     */
+    public static function push_token(): string {
+        $token = (string) get_config('local_asyntai', 'pushtoken');
+        if (strlen($token) < 32) {
+            $token = random_string(48);
+            set_config('pushtoken', $token, 'local_asyntai');
+        }
+        return $token;
+    }
+
+    /**
+     * Tell Asyntai that this site uploads its own course material.
+     *
+     * Used for a site on a local address, which Asyntai cannot read. Nothing
+     * is linked to an account by this call: the administrator still signs in
+     * on the claim page.
+     *
+     * @param string $state
+     * @return bool true when Asyntai accepted it
+     */
+    public static function stage_push(string $state): bool {
+        global $CFG;
+        $payload = array(
+            'state' => $state,
+            'platform' => 'moodle',
+            'product' => 'chat',
+            'site_url' => $CFG->wwwroot,
+            'feed_protocol' => 'store_feed_v1',
+            'push' => '1',
+            'feed_token' => self::push_token(),
+            'feed_url' => $CFG->wwwroot . '/local/asyntai/manage.php',
+        );
+        list($code, $decoded) = self::post_json(self::STAGE_URL, json_encode($payload));
+        return $code === 200 && is_array($decoded) && !empty($decoded['ok']);
+    }
+
+    /**
+     * The ticked course material as pages for an upload.
+     *
+     * @return array[]
+     */
+    public static function push_pages(): array {
+        $pages = array();
+        $page = 0;
+        $perpage = 5;
+        do {
+            list($total, $courses) = self::courses_page($page, $perpage);
+            foreach ($courses as $course) {
+                $data = self::course_payload($course);
+                $intro = array();
+                if ($data['categoryname'] !== '') {
+                    $intro[] = $data['categoryname'];
+                }
+                if ($data['summary'] !== '') {
+                    $intro[] = $data['summary'];
+                }
+                $pages[] = array(
+                    'type' => 'page',
+                    'title' => $data['fullname'],
+                    'url' => $data['url'],
+                    'content' => trim(implode("\n\n", $intro)) ?: $data['fullname'],
+                );
+                foreach ($data['modules'] as $module) {
+                    $content = $module['text'];
+                    $names = array();
+                    foreach ($module['files'] as $file) {
+                        $names[] = $file['filename'];
+                    }
+                    if ($names) {
+                        $content = trim($content . "\nAttached files: " . implode(', ', $names));
+                    }
+                    if ($content === '') {
+                        continue;
+                    }
+                    $pages[] = array(
+                        'type' => 'page',
+                        'title' => $data['fullname'] . ': ' . $module['name'],
+                        'url' => $module['url'] !== '' ? $module['url'] : $data['url'],
+                        'content' => $content,
+                    );
+                }
+            }
+            $page++;
+        } while ($courses && $page * $perpage < $total);
+        return $pages;
+    }
+
+    /**
+     * Upload the ticked course material to Asyntai.
+     *
+     * An empty upload is sent too: it removes material shared before.
+     *
+     * @return array [string result, int pages] result is 'done', 'notclaimed',
+     *     'notlocal' or 'failed'
+     */
+    public static function push_content(): array {
+        global $SITE;
+        $siteid = (string) get_config('local_asyntai', 'site_id');
+        if ($siteid === '' || !self::enabled()) {
+            return array('notclaimed', 0);
+        }
+        $pages = self::push_pages();
+
+        // Split into requests by count and by size.
+        $batches = array(array());
+        $size = 0;
+        foreach ($pages as $item) {
+            $itemsize = strlen(json_encode($item));
+            $last = count($batches) - 1;
+            if ($batches[$last] && (count($batches[$last]) >= self::PUSH_BATCH_PAGES
+                    || $size + $itemsize > self::PUSH_BATCH_BYTES)) {
+                $batches[] = array();
+                $last++;
+                $size = 0;
+            }
+            $batches[$last][] = $item;
+            $size += $itemsize;
+        }
+        if (count($batches) > self::PUSH_MAX_BATCHES) {
+            return array('failed', 0);
+        }
+
+        $token = self::push_token();
+        $upload = bin2hex(random_bytes(16));
+        foreach ($batches as $i => $batch) {
+            $body = array(
+                'site_id' => $siteid,
+                'upload' => $upload,
+                'batch' => $i + 1,
+                'batches' => count($batches),
+                'products' => array(),
+                'pages' => $batch,
+            );
+            if ($i === 0) {
+                $body['store'] = array('name' => format_string($SITE->fullname));
+                $body['categories'] = array();
+            }
+            $json = json_encode($body);
+            $ts = (string) time();
+            $signature = hash_hmac('sha256', $ts . '.' . $json, $token);
+            list($code) = self::post_json(self::PUSH_URL, $json, array(
+                'X-Asyntai-Timestamp: ' . $ts,
+                'X-Asyntai-Signature: ' . $signature,
+            ));
+            if ($code === 403) {
+                return array('notclaimed', 0);
+            }
+            if ($code === 409) {
+                return array('notlocal', 0);
+            }
+            if ($code !== 200 && $code !== 202) {
+                return array('failed', 0);
+            }
+        }
+        set_config('pushedat', time(), 'local_asyntai');
+        return array('done', count($pages));
+    }
+
+    /**
+     * POST a JSON body.
+     *
+     * @param string $url
+     * @param string $json
+     * @param string[] $headers
+     * @return array [int HTTP code, mixed decoded answer]
+     */
+    protected static function post_json(string $url, string $json, array $headers = array()): array {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+        try {
+            $curl = new \curl();
+            $curl->setHeader(array_merge(array('Content-Type: application/json'), $headers));
+            $response = $curl->post($url, $json);
+            $info = $curl->get_info();
+        } catch (\Exception $e) {
+            debugging('Asyntai: request failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return array(0, null);
+        }
+        $code = isset($info['http_code']) ? (int) $info['http_code'] : 0;
+        return array($code, json_decode((string) $response, true));
     }
 
     /**
