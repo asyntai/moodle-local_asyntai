@@ -90,7 +90,7 @@ Asyntai cannot read a Moodle on a local address, such as localhost or an address
 1. Click **Save content settings**, then finish the sign-in step in Asyntai
 2. Click **Send course material to Asyntai**
 
-Click the button again after you change a course.
+After that, the site sends the material again once a week, through a Moodle scheduled task. Click the button to send changes at once. To change how often it runs, open **Site administration > Server > Scheduled tasks** and edit **Send course material to Asyntai**.
 
 
 ## Need help?
