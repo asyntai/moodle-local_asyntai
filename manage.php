@@ -82,6 +82,8 @@ if ($savedisplay && confirm_sesskey()) {
     set_config('limitcourses', $limitcourses ? 1 : 0, 'local_asyntai');
     $showcourses = optional_param_array('showcourses', array(), PARAM_INT);
     set_config('showcourses', implode(',', array_unique($showcourses)), 'local_asyntai');
+    $showcategories = optional_param_array('showcategories', array(), PARAM_INT);
+    set_config('showcategories', implode(',', array_unique($showcategories)), 'local_asyntai');
     redirect(new moodle_url('/local/asyntai/manage.php'),
         get_string('displaysaved', 'local_asyntai'));
 }
@@ -165,6 +167,19 @@ if ($isconnected) {
     }
 }
 
+$showcategoryids = local_asyntai_show_category_ids();
+$categoryrows = array();
+if ($isconnected) {
+    foreach (\local_asyntai\sync::all_categories() as $category) {
+        $categoryrows[] = array(
+            'id' => $category->id,
+            'name' => $category->fullpath,
+            'hidden' => empty($category->visible),
+            'shown' => in_array((int) $category->id, $showcategoryids, true),
+        );
+    }
+}
+
 // Only offer activity types this site actually has. An administrator can
 // uninstall a module, and asking for its name would then be a fatal error on
 // the settings page rather than a missing tick box.
@@ -203,6 +218,8 @@ $data = array(
         ? userdate((int) get_config('local_asyntai', 'pushedat')) : '',
     'courses' => $courserows,
     'hascourses' => !empty($courserows),
+    'categories' => $categoryrows,
+    'hascategories' => !empty($categoryrows),
     'types' => $typerows,
     'showclaim' => (bool) optional_param('claim', 0, PARAM_INT),
     'claimurl' => \local_asyntai\sync::CLAIM_URL . '&state='

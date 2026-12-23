@@ -38,7 +38,9 @@ Don't have an Asyntai account yet? Create one for free at **[Asyntai.com](https:
 
 ## Choose the courses
 
-The chatbot shows on all pages by default. To show it only in some courses, for example to try it in one course first, choose **Show the chatbot only in the courses ticked here** on the plugin page, tick the courses and click **Save display settings**. The chatbot then shows on the pages and activities of those courses, and nowhere else on the site.
+The chatbot shows on all pages by default. To show it only in some courses, for example to try it in one course first, choose **Show the chatbot only in the categories and courses ticked here** on the plugin page, tick the categories or courses and click **Save display settings**. The chatbot then shows on the pages and activities of those courses, and nowhere else on the site.
+
+A ticked category covers all its courses, its subcategories, and the courses you add to it later.
 
 
 ## Quizzes

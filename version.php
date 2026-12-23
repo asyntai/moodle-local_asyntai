@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_asyntai';
-$plugin->version = 2026122100;          // YYYYMMDDXX format.
+$plugin->version = 2026122300;          // YYYYMMDDXX format.
 $plugin->requires = 2020061500;          // Moodle 3.9 and later.
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.5.0';
+$plugin->release = '1.6.0';

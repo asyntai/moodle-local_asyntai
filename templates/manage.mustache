@@ -71,6 +71,22 @@
         <label class="form-check-label" for="asyntai-show-courses"><strong>{{#str}} showcourses, local_asyntai {{/str}}</strong></label>
     </div>
     <div style="margin-top:8px;font-size:13px;color:#666;">{{#str}} showcoursesdesc, local_asyntai {{/str}}</div>
+    {{#hascategories}}
+    <div style="margin-top:12px;font-weight:600;">{{#str}} showcategories, local_asyntai {{/str}}</div>
+    <div style="margin-top:4px;font-size:13px;color:#666;">{{#str}} showcategoriesdesc, local_asyntai {{/str}}</div>
+    <div style="max-height:220px;overflow:auto;border:1px solid #eee;border-radius:6px;padding:10px;margin-top:8px;">
+        {{#categories}}
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="asyntai-showcategory-{{id}}" name="showcategories[]" value="{{id}}" {{#shown}}checked{{/shown}}>
+            <label class="form-check-label" for="asyntai-showcategory-{{id}}">
+                {{name}}
+                {{#hidden}} <span style="color:#a00;">{{#str}} coursehidden, local_asyntai {{/str}}</span>{{/hidden}}
+            </label>
+        </div>
+        {{/categories}}
+    </div>
+    {{/hascategories}}
+    <div style="margin-top:12px;font-weight:600;">{{#str}} synccourses, local_asyntai {{/str}}</div>
     {{^hascourses}}
         <div style="margin-top:8px;color:#666;">{{#str}} nocourses, local_asyntai {{/str}}</div>
     {{/hascourses}}

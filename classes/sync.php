@@ -172,6 +172,26 @@ class sync {
     }
 
     /**
+     * Every course category, for the tick list on the settings page.
+     *
+     * @return \stdClass[] id, name, path, visible, fullpath
+     */
+    public static function all_categories(): array {
+        global $DB;
+        $categories = $DB->get_records('course_categories', null, 'sortorder ASC', 'id, name, path, visible');
+        foreach ($categories as $category) {
+            $names = array();
+            foreach (explode('/', trim($category->path, '/')) as $id) {
+                if (isset($categories[$id])) {
+                    $names[] = $categories[$id]->name;
+                }
+            }
+            $category->fullpath = implode(' / ', $names);
+        }
+        return array_values($categories);
+    }
+
+    /**
      * The ticked courses, one page at a time.
      *
      * @param int $page zero based

@@ -81,8 +81,8 @@ define('ASYNTAI_ASSIGN_PAGETYPES', array('mod-assign-editsubmission', 'mod-assig
  * When the administrator hides the widget from staff (config hidestaff), site
  * administrators, managers, course creators and teachers do not get it.
  *
- * When the administrator limits the widget to some courses (config
- * limitcourses), it is left out of every page outside those courses.
+ * When the administrator limits the widget to some courses and categories
+ * (config limitcourses), it is left out of every page outside those courses.
  *
  * When the administrator hides the widget during assignments (config
  * hideinassign), it is left out while a student works on a submission.
@@ -92,7 +92,7 @@ define('ASYNTAI_ASSIGN_PAGETYPES', array('mod-assign-editsubmission', 'mod-assig
  */
 function local_asyntai_hidden_on_page($page) {
     if (get_config('local_asyntai', 'limitcourses')
-            && !in_array((int) $page->course->id, local_asyntai_show_course_ids(), true)) {
+            && !local_asyntai_course_is_ticked($page->course)) {
         return true;
     }
     if (get_config('local_asyntai', 'onlyloggedin') && (!isloggedin() || isguestuser())) {
@@ -112,6 +112,39 @@ function local_asyntai_hidden_on_page($page) {
         return false;
     }
     return in_array($pagetype, ASYNTAI_QUIZ_PAGETYPES, true);
+}
+
+/**
+ * Whether a course is ticked, by itself or through one of its categories.
+ *
+ * @param stdClass $course
+ * @return bool
+ */
+function local_asyntai_course_is_ticked($course) {
+    global $DB;
+
+    if (in_array((int) $course->id, local_asyntai_show_course_ids(), true)) {
+        return true;
+    }
+    $categoryids = local_asyntai_show_category_ids();
+    if (!$categoryids || empty($course->category)) {
+        return false;
+    }
+    // The path holds the category and all its parents, for example /2/5/9.
+    $path = (string) $DB->get_field('course_categories', 'path', array('id' => $course->category));
+    return (bool) array_intersect($categoryids, array_map('intval', explode('/', $path)));
+}
+
+/**
+ * The course categories the administrator limited the widget to.
+ *
+ * @return int[]
+ */
+function local_asyntai_show_category_ids() {
+    $ids = array_map('intval', explode(',', (string) get_config('local_asyntai', 'showcategories')));
+    return array_values(array_filter($ids, function($id) {
+        return $id > 0;
+    }));
 }
 
 /**
