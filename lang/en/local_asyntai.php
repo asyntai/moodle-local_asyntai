@@ -81,7 +81,7 @@ $string['syncsave'] = 'Save content settings';
 $string['syncsaved'] = 'Content settings saved.';
 $string['nocourses'] = 'This site has no courses yet.';
 $string['coursehidden'] = '(hidden)';
-$string['syncnote'] = 'Only the course material is read: descriptions, pages, book chapters, lesson content pages and attached files. Student data is never read. That includes grades, submissions, forum posts and quiz answers.';
+$string['syncnote'] = 'Only the course material is read: descriptions, pages, book chapters, lesson content pages, glossary terms written by teachers, and attached files. Student data is never read. That includes grades, submissions, forum posts, quiz answers and glossary entries by students.';
 
 // Privacy strings.
 $string['privacy:metadata:asyntai'] = 'The chatbot runs on the Asyntai service, so some data leaves this site.';

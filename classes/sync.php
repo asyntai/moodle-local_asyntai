@@ -327,6 +327,9 @@ class sync {
                 $parts[] = self::to_text($lessonpage->contents, (int) $lessonpage->contentsformat);
             }
         }
+        if ($cm->modname === 'glossary') {
+            $parts = array_merge($parts, self::glossary_terms((int) $cm->instance));
+        }
         if ($cm->modname === 'assign' && !empty($record->activity)) {
             $parts[] = self::to_text($record->activity,
                 isset($record->activityformat) ? (int) $record->activityformat : FORMAT_HTML);
@@ -379,6 +382,45 @@ class sync {
         return array_values(array_filter($ordered, function($page) {
             return (int) $page->qtype === self::LESSON_CONTENT_PAGE;
         }));
+    }
+
+    /**
+     * The terms teachers wrote in a glossary, in alphabetical order.
+     *
+     * Entries by students and entries waiting for approval are left out.
+     *
+     * @param int $glossaryid
+     * @return string[] one text per term
+     */
+    protected static function glossary_terms(int $glossaryid): array {
+        global $DB;
+        $entries = $DB->get_records('glossary_entries',
+            array('glossaryid' => $glossaryid, 'approved' => 1, 'teacherentry' => 1),
+            'concept ASC, id ASC', 'id, concept, definition, definitionformat');
+        if (!$entries) {
+            return array();
+        }
+
+        $sql = "SELECT a.id, a.entryid, a.alias
+                  FROM {glossary_alias} a
+                  JOIN {glossary_entries} e ON e.id = a.entryid
+                 WHERE e.glossaryid = :glossaryid
+              ORDER BY a.id ASC";
+        $aliases = array();
+        foreach ($DB->get_records_sql($sql, array('glossaryid' => $glossaryid)) as $alias) {
+            $aliases[$alias->entryid][] = trim((string) $alias->alias);
+        }
+
+        $out = array();
+        foreach ($entries as $entry) {
+            $term = trim((string) $entry->concept);
+            $keywords = array_filter(isset($aliases[$entry->id]) ? $aliases[$entry->id] : array(), 'strlen');
+            if ($keywords) {
+                $term .= ' (' . implode(', ', $keywords) . ')';
+            }
+            $out[] = $term . ': ' . self::to_text($entry->definition, (int) $entry->definitionformat);
+        }
+        return $out;
     }
 
     /**

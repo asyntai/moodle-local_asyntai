@@ -79,9 +79,9 @@ By default the chatbot answers from what you set up in the Asyntai dashboard. Yo
 
 Nothing is read until you tick a course. You can untick a course at any time and it stops being read.
 
-**What is read:** course names, descriptions, pages, book chapters, lesson content pages, labels, activity descriptions, and the names of attached files.
+**What is read:** course names, descriptions, pages, book chapters, lesson content pages, glossary terms written by teachers, labels, activity descriptions, and the names of attached files.
 
-**What is never read:** anything belonging to a student. Grades, submissions, forum posts, quiz answers and personal details all stay inside Moodle.
+**What is never read:** anything belonging to a student. Grades, submissions, forum posts, quiz answers, glossary entries by students and personal details all stay inside Moodle.
 
 Turning this on switches on Moodle web services and the REST protocol, and creates one token. That token belongs to a service holding a single read-only function, so it cannot reach anything else in Moodle. Disconnecting the plugin deletes the token.
 
